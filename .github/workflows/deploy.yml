@@ -9,6 +9,10 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# GITHUB_TOKEN needs write access to push the built site to gh-pages
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,11 +28,13 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
 
-      # gh-pages branch + the existing deploy key, so nothing in repo settings
-      # has to change and hutri.fi keeps resolving through the CNAME in public/
+      # Publishes to the gh-pages branch, which is what Pages already serves, so
+      # nothing in repo settings changes and hutri.fi keeps resolving. Uses the
+      # built-in GITHUB_TOKEN: the old ACTIONS_DEPLOY_KEY secret is orphaned —
+      # the matching public key is no longer registered on the repo.
       - name: Publish to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
-          deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           cname: hutri.fi
