@@ -6,13 +6,11 @@ export const SITE = {
   roles: ["Frontend", "Full-stack", "React Native", "Shaders at 2am"],
   location: "Finland",
   timezone: "Europe/Helsinki",
-  email: "hugo@hutri.fi",
   blurb:
     "Software developer from Finland. Mostly React and TypeScript, occasionally C++ and a GPU.",
   links: [
     { label: "GitHub", href: "https://github.com/hugohutri", handle: "@hugohutri" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/hugo-hutri", handle: "hugo-hutri" },
-    { label: "Email", href: "mailto:hugo@hutri.fi", handle: "hugo@hutri.fi" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/hugo-hutri", handle: "in/hugo-hutri" },
   ],
 } as const;
 

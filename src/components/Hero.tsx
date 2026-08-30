@@ -93,11 +93,11 @@ export function Hero() {
           </div>
           <div className="hud__row">
             <dt>primitives</dt>
-            <dd>7 spheres · 1 plane</dd>
+            <dd>7 spheres · no floor</dd>
           </div>
           <div className="hud__row">
-            <dt>bounces</dt>
-            <dd>1 + soft shadow</dd>
+            <dt>material</dt>
+            <dd>glass · ior 1.47</dd>
           </div>
           <div className="hud__row">
             <dt>buffer</dt>

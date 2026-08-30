@@ -164,7 +164,7 @@ export const WORK: Work[] = [
     year: "2026",
     yearSort: 2026,
     blurb:
-      "The scene at the top is not a video and not an image. It's a signed-distance-field raymarcher running in a fragment shader — the same maths as the 2019 C++ ray tracer, except your GPU does it sixty times a second while you move the mouse. React 19, Vite, TypeScript, hand-written CSS, zero UI frameworks.",
+      "The scene at the top is not a video and not an image. It's a signed-distance-field raymarcher running in a fragment shader — the same maths as the 2019 C++ ray tracer, except your GPU does it every frame while you move the light around. The spheres are real glass: refraction through the interior, Beer-Lambert absorption over the path length, dispersion at the edges. React 19, Vite, TypeScript, hand-written CSS, zero UI frameworks.",
     stack: ["WebGL", "GLSL", "React 19", "TypeScript", "Vite"],
     repo: "https://github.com/hugohutri/hugohutri.github.io",
     accent: "flare",

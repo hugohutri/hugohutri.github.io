@@ -10,13 +10,20 @@ uniform float uQuality; // 1.0 full, 0.6 reduced
    A signed-distance-field raymarcher.
 
    Same maths as the C++ ray tracer I wrote in 2019 — surface intersection,
-   Phong-ish shading, one reflection bounce, soft shadows — except here the
-   intersection is found by marching a distance field instead of solving a
-   quadratic, and your GPU does it 60 times a second.
+   reflection, refraction, soft shadows — except the intersection is found by
+   marching a distance field instead of solving a quadratic, and your GPU does
+   it every frame.
+
+   The spheres are glass, not plastic. Each primary ray does four marches:
+   the hit, a reflection bounce, a march *through* the interior to find the exit
+   surface, and the refracted ray out the other side. Beer-Lambert absorption
+   over the internal path length is what makes thin edges clear and thick
+   centres go almost black.
    ---------------------------------------------------------------------- */
 
 #define MAX_DIST 40.0
 #define SURF     0.0016
+#define IOR      1.47
 
 const vec3 C_FLARE  = vec3(1.000, 0.231, 0.122);
 const vec3 C_JADE   = vec3(0.169, 0.851, 0.486);
@@ -40,53 +47,55 @@ mat2 rot(float a) {
 
 /* ---- the scene --------------------------------------------------------- */
 
+// Blend radii are deliberately small: these should read as distinct spheres
+// that happen to touch, the way the 2019 render did, not as one melted blob.
 vec4 cluster(vec3 p) {
-  float t = uTime * 0.19;
+  float t = uTime * 0.17;
 
-  // the whole cluster turns slowly on its own axis
-  p.xz *= rot(t * 0.6);
-  p.xy *= rot(sin(t * 0.4) * 0.16);
+  p.xz *= rot(t * 0.55);
+  p.xy *= rot(sin(t * 0.37) * 0.13);
 
-  vec4 res = vec4(1e5, 0.0, 0.0, 0.0);
+  vec4 r = vec4(1e5, 0.0, 0.0, 0.0);
 
-  res = opU(res, vec4(length(p - vec3(sin(t * 1.7) * 0.55, cos(t * 1.3) * 0.34, 0.0)) - 1.02, C_FLARE), 0.72);
-  res = opU(res, vec4(length(p - vec3(1.62 + sin(t * 0.9) * 0.2, -0.42, 0.72)) - 0.62, C_JADE), 0.72);
-  res = opU(res, vec4(length(p - vec3(-1.48, 0.58 + sin(t * 1.1) * 0.28, -0.5)) - 0.52, C_AMBER), 0.66);
-  res = opU(res, vec4(length(p - vec3(0.42, 1.25 + cos(t * 1.6) * 0.22, -1.15)) - 0.38, C_COBALT), 0.55);
-  res = opU(res, vec4(length(p - vec3(-0.72, -1.02, 1.05 + sin(t * 2.1) * 0.3)) - 0.44, C_BONE), 0.6);
-  res = opU(res, vec4(length(p - vec3(1.05, 0.95, -0.9)) - 0.26, C_FLARE), 0.4);
+  r = opU(r, vec4(length(p - vec3(sin(t * 1.6) * 0.34, cos(t * 1.2) * 0.20, 0.0)) - 1.00, C_FLARE), 0.30);
+  r = opU(r, vec4(length(p - vec3(1.54, -0.50 + sin(t * 0.9) * 0.16, 0.66)) - 0.58, C_JADE), 0.28);
+  r = opU(r, vec4(length(p - vec3(-1.48, 0.62 + sin(t * 1.1) * 0.20, -0.44)) - 0.50, C_AMBER), 0.26);
+  r = opU(r, vec4(length(p - vec3(0.48, 1.26 + cos(t * 1.5) * 0.16, -1.06)) - 0.36, C_COBALT), 0.22);
+  r = opU(r, vec4(length(p - vec3(-0.88, -1.04, 1.02 + sin(t * 1.9) * 0.22)) - 0.42, C_BONE), 0.22);
+  r = opU(r, vec4(length(p - vec3(1.08, 0.98, -0.88)) - 0.24, C_FLARE), 0.18);
 
-  // one satellite that stays crisp and detached — the highlight catcher
-  float sat = length(p - vec3(sin(t * 2.3) * 2.5, cos(t * 1.9) * 1.5, cos(t * 2.3) * 2.5)) - 0.2;
-  res = res.x < sat ? res : vec4(sat, C_BONE);
+  // one detached bead that stays crisp — the highlight catcher
+  float sat = length(p - vec3(sin(t * 2.1) * 2.45, cos(t * 1.7) * 1.35, cos(t * 2.1) * 2.45)) - 0.18;
+  r = r.x < sat ? r : vec4(sat, C_BONE);
 
-  return res;
+  return r;
 }
 
+/* There is no floor. An early version had a reflective ground plane; once the
+   studio lighting came up it turned into a mirror that blew out the bottom of
+   the frame and refracted a hard horizon through every sphere. Spheres in a void
+   is also what the 2019 render actually looked like. */
 vec4 map(vec3 p) {
-  vec4 c = cluster(p);
-  float ground = p.y + 1.85;
-  return ground < c.x ? vec4(ground, vec3(0.028, 0.028, 0.034)) : c;
+  return cluster(p);
 }
 
-vec3 normalAt(vec3 p) {
+vec3 normalCluster(vec3 p) {
   // tetrahedron sampling — 4 taps instead of 6
-  vec2 e = vec2(1.0, -1.0) * 0.0012;
+  vec2 e = vec2(1.0, -1.0) * 0.0022;
   return normalize(
-    e.xyy * map(p + e.xyy).x +
-    e.yyx * map(p + e.yyx).x +
-    e.yxy * map(p + e.yxy).x +
-    e.xxx * map(p + e.xxx).x
+    e.xyy * cluster(p + e.xyy).x +
+    e.yyx * cluster(p + e.yyx).x +
+    e.yxy * cluster(p + e.yxy).x +
+    e.xxx * cluster(p + e.xxx).x
   );
 }
 
 vec4 march(vec3 ro, vec3 rd, int steps) {
   float d = 0.0;
   vec3 albedo = vec3(0.0);
-  for (int i = 0; i < 72; i++) {
+  for (int i = 0; i < 80; i++) {
     if (i >= steps) break;
-    vec3 p = ro + rd * d;
-    vec4 h = map(p);
+    vec4 h = map(ro + rd * d);
     albedo = h.yzw;
     if (h.x < SURF * (1.0 + d * 0.6) || d > MAX_DIST) break;
     d += h.x * 0.86;
@@ -94,71 +103,157 @@ vec4 march(vec3 ro, vec3 rd, int steps) {
   return vec4(d, albedo);
 }
 
-float softShadow(vec3 ro, vec3 rd, float k) {
-  float res = 1.0;
-  float t = 0.06;
-  for (int i = 0; i < 18; i++) {
-    float h = map(ro + rd * t).x;
-    res = min(res, k * h / t);
-    t += clamp(h, 0.04, 0.5);
-    if (res < 0.004 || t > 12.0) break;
+// walks the *inside* of the glass to find where the ray leaves it
+float marchInside(vec3 ro, vec3 rd) {
+  float t = 0.015;
+  for (int i = 0; i < 36; i++) {
+    float d = -cluster(ro + rd * t).x;
+    if (d < 0.0025 || t > 7.0) break;
+    t += max(d, 0.012) * 0.9;
   }
-  return clamp(res, 0.0, 1.0);
+  return t;
 }
 
-float ao(vec3 p, vec3 n) {
-  float occ = 0.0, sca = 1.0;
-  for (int i = 0; i < 4; i++) {
-    float hr = 0.025 + 0.15 * float(i);
-    float dd = map(p + n * hr).x;
-    occ += (hr - dd) * sca;
-    sca *= 0.7;
-  }
-  return clamp(1.0 - 2.6 * occ, 0.0, 1.0);
+/* ---- studio environment ------------------------------------------------
+   Not a point light. Three rectangular sources, the way a product shot is lit —
+   because what stops a render looking like plastic is the *shape* of the
+   highlight, and a Phong dot has no shape.
+   ---------------------------------------------------------------------- */
+
+vec3 keyDir() {
+  return normalize(vec3(-0.52 + uMouse.x * 0.80, 0.60 + uMouse.y * 0.44, -0.58));
 }
 
-/* ---- environment ------------------------------------------------------- */
+float softbox(vec3 rd, vec3 dir, vec2 halfSize, float soft) {
+  vec3 f = normalize(dir);
+  vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), f));
+  vec3 up = cross(f, rt);
+  float z = dot(rd, f);
+  if (z < 0.12) return 0.0;
+  vec2 q = abs(vec2(dot(rd, rt), dot(rd, up)) / z);
+  vec2 e = 1.0 - smoothstep(halfSize - soft, halfSize + soft, q);
+  return e.x * e.y;
+}
 
-vec3 sky(vec3 rd, vec3 keyDir) {
-  float up = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
-  vec3 base = mix(vec3(0.008, 0.008, 0.012), vec3(0.030, 0.033, 0.048), pow(up, 1.6));
-  // a soft key glow so reflections have something to catch
-  float glow = pow(max(dot(rd, keyDir), 0.0), 22.0);
-  base += C_BONE * glow * 0.55;
-  float rim = pow(max(dot(rd, normalize(vec3(-0.8, 0.1, 0.55))), 0.0), 8.0);
-  base += C_FLARE * rim * 0.06;
-  return base;
+/* The lighting environment and the visible backdrop are two different things.
+   Glass is only ever as interesting as what it has to show you, so `env` — what
+   reflections and refractions sample — is a properly lit studio. `backdrop` —
+   what the camera sees when a ray escapes — stays near-black, because the page
+   behind the type has to stay black. Separating them is the only way to get
+   luminous glass floating in a void. */
+vec3 env(vec3 rd) {
+  vec3 c = mix(
+    vec3(0.010, 0.011, 0.018),
+    vec3(0.046, 0.054, 0.082),
+    smoothstep(-0.55, 0.95, rd.y)
+  );
+
+  // key: broad and warm, follows the pointer
+  c += vec3(1.00, 0.96, 0.90) * softbox(rd, keyDir(), vec2(0.46, 0.32), 0.18) * 11.0;
+  // rim: a narrow cold strip hard right — the long streak down each sphere
+  c += vec3(0.56, 0.73, 1.00) * softbox(rd, normalize(vec3(0.95, 0.06, 0.32)), vec2(0.045, 0.72), 0.06) * 10.0;
+  // a second, softer fill high left so the shadow side never dies
+  c += vec3(0.72, 0.80, 1.00) * softbox(rd, normalize(vec3(-0.72, 0.52, 0.42)), vec2(0.40, 0.40), 0.36) * 1.5;
+  // ember bounce from low left
+  c += C_FLARE * softbox(rd, normalize(vec3(-0.58, -0.44, 0.70)), vec2(0.55, 0.26), 0.30) * 1.6;
+  // Backlight. Glass is photographed with the light behind it — the light goes
+  // *through* the subject. A softbox is wrong here: its straight edge cuts a
+  // visible horizon across every sphere. A broad cosine lobe has no edge at all.
+  // It exists only in `env`, never in `backdrop`, so the spheres light up from
+  // within while the page behind them stays black.
+  float back = pow(max(dot(rd, normalize(vec3(0.16, 0.14, 1.00))), 0.0), 5.0);
+  c += vec3(1.00, 0.93, 0.86) * back * 2.6;
+
+  // gentle vertical falloff so the studio still has a top and a bottom
+  c *= 1.0 - 0.42 * smoothstep(0.1, -0.55, rd.y);
+  return min(c, vec3(9.0));
+}
+
+// what the camera actually sees behind the cluster
+vec3 backdrop(vec3 rd) {
+  vec3 c = mix(
+    vec3(0.0035, 0.0035, 0.0060),
+    vec3(0.0190, 0.0215, 0.0320),
+    smoothstep(-0.55, 0.95, rd.y)
+  );
+  // a faint bloom where the key would be, so it doesn't read as flat paper
+  c += vec3(1.00, 0.96, 0.90) * softbox(rd, keyDir(), vec2(0.46, 0.32), 0.55) * 0.10;
+  c *= 1.0 - 0.5 * smoothstep(0.1, -0.55, rd.y);
+  return c;
+}
+
+float fresnel(float cosTheta, float f0) {
+  return f0 + (1.0 - f0) * pow(1.0 - cosTheta, 5.0);
 }
 
 /* ---- shading ----------------------------------------------------------- */
 
-vec3 shade(vec3 p, vec3 n, vec3 rd, vec3 albedo, vec3 keyDir, bool full) {
-  vec3 col = vec3(0.0);
+// Cheap stand-in used for glass seen *through* other glass. One env lookup for
+// the reflection, one for the body — no further marching, or this never ends.
+vec3 shadeSecondary(vec3 p, vec3 n, vec3 rd, vec3 tint) {
+  float c = clamp(dot(n, -rd), 0.0, 1.0);
+  vec3 refl = env(reflect(rd, n));
+  vec3 thru = refract(rd, n, 1.0 / IOR);
+  vec3 body = tint * env(dot(thru, thru) > 0.0 ? thru : rd) * 2.0;
+  return mix(body, refl, fresnel(c, 0.05));
+}
 
-  float occ = full ? ao(p, n) : 1.0;
-  float sh  = full ? softShadow(p + n * 0.02, keyDir, 11.0) : 1.0;
+vec3 shadeGlass(vec3 p, vec3 n, vec3 rd, vec3 tint, int steps, bool disperse) {
+  float c = clamp(dot(n, -rd), 0.0, 1.0);
+  float F = fresnel(c, 0.045);
 
-  // key
-  float ndl = clamp(dot(n, keyDir), 0.0, 1.0);
-  col += albedo * ndl * sh * vec3(1.0, 0.96, 0.92) * 1.55;
+  /* --- reflected ray ---------------------------------------------------- */
+  vec3 rdir = reflect(rd, n);
+  vec4 rh = march(p + n * 0.03, rdir, steps);
+  vec3 refl;
+  if (rh.x > MAX_DIST) {
+    refl = env(rdir);
+  } else {
+    vec3 rp = p + n * 0.03 + rdir * rh.x;
+    refl = shadeSecondary(rp, normalCluster(rp), rdir, rh.yzw);
+  }
 
-  // specular
-  vec3 h = normalize(keyDir - rd);
-  float spec = pow(clamp(dot(n, h), 0.0, 1.0), 64.0);
-  col += vec3(1.0) * spec * sh * 0.9;
+  /* --- through the glass ------------------------------------------------ */
+  vec3 tdir = refract(rd, n, 1.0 / IOR);
+  vec3 ip = p - n * 0.02;
+  float thick = max(marchInside(ip, tdir), 0.03);
 
-  // rim / bounce from the flare side
-  vec3 rimDir = normalize(vec3(-0.75, 0.15, 0.55));
-  col += albedo * C_FLARE * clamp(dot(n, rimDir), 0.0, 1.0) * 0.28 * occ;
+  vec3 xp = ip + tdir * thick;
+  vec3 xn = -normalCluster(xp);            // faces the ray as it leaves
+  vec3 odir = refract(tdir, xn, IOR);
+  bool tir = dot(odir, odir) < 0.0001;
+  if (tir) odir = reflect(tdir, xn);       // total internal reflection
 
-  // fresnel edge light — what makes them read as glass-hard spheres
-  float fres = pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 4.0);
-  col += mix(C_BONE, C_COBALT, 0.4) * fres * 0.34;
+  vec4 th = march(xp + odir * 0.03, odir, steps);
+  vec3 trans;
+  if (th.x > MAX_DIST) {
+    trans = env(odir);
+    if (disperse && !tir) {
+      // dispersion for free: three exit angles, three env lookups, no marching
+      vec3 oR = refract(tdir, xn, IOR * 0.982);
+      vec3 oB = refract(tdir, xn, IOR * 1.018);
+      trans.r = env(dot(oR, oR) > 0.0 ? oR : odir).r;
+      trans.b = env(dot(oB, oB) > 0.0 ? oB : odir).b;
+    }
+  } else {
+    vec3 tp = xp + odir * (0.03 + th.x);
+    trans = shadeSecondary(tp, normalCluster(tp), odir, th.yzw);
+  }
 
-  // ambient
-  col += albedo * vec3(0.06, 0.065, 0.09) * occ;
+  // Beer-Lambert. This is the whole trick: absorption scales with how far the
+  // ray travelled inside, so silhouette edges stay clear and bright while the
+  // middle of a sphere saturates all the way down to near black.
+  vec3 density = (1.0 - tint) * 0.94;
+  trans = trans * 1.25 * exp(-density * thick * 1.5);
 
-  return col;
+  // a whisper of thin-film on the grazing rim — not a soap bubble
+  vec3 film = mix(
+    vec3(1.0),
+    0.62 + 0.38 * cos(6.28318 * (vec3(0.0, 0.33, 0.66) + c * 1.7)),
+    0.2
+  );
+
+  return mix(trans, refl * film, F);
 }
 
 /* ---- tonemap ----------------------------------------------------------- */
@@ -179,52 +274,32 @@ void main() {
 
   // camera pulls back and drops as the hero scrolls away
   float dolly = uScroll * 3.4;
-  vec3 ro = vec3(uMouse.x * 0.85, 0.28 + uMouse.y * 0.5, -5.1 - dolly);
+  vec3 ro = vec3(uMouse.x * 0.55, 0.30 + uMouse.y * 0.34, -5.55 - dolly);
   vec3 ta = vec3(0.0, -uScroll * 0.55, 0.0);
 
   vec3 fwd = normalize(ta - ro);
   vec3 rgt = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));
   vec3 up  = cross(fwd, rgt);
-  vec3 rd  = normalize(uv.x * rgt + uv.y * up + 1.55 * fwd);
+  vec3 rd  = normalize(uv.x * rgt + uv.y * up + 1.60 * fwd);
 
-  // the key light tracks the pointer — moving the light reads better than
-  // moving the camera, and it keeps the composition still
-  vec3 keyDir = normalize(vec3(0.55 + uMouse.x * 0.55, 0.72 + uMouse.y * 0.35, -0.42));
+  bool hi = uQuality > 0.8;
+  int prim = hi ? 78 : 46;
+  int sec  = hi ? 28 : 14;
 
-  int steps = uQuality > 0.8 ? 72 : 44;
-  vec4 hit = march(ro, rd, steps);
-  float d = hit.x;
+  vec4 hit = march(ro, rd, prim);
 
   vec3 col;
-  if (d > MAX_DIST) {
-    col = sky(rd, keyDir);
+  if (hit.x > MAX_DIST) {
+    col = backdrop(rd);
   } else {
-    vec3 p = ro + rd * d;
-    vec3 n = normalAt(p);
-    col = shade(p, n, rd, hit.yzw, keyDir, true);
-
-    // one reflection bounce
-    vec3 refDir = reflect(rd, n);
-    vec4 rhit = march(p + n * 0.03, refDir, uQuality > 0.8 ? 30 : 16);
-    vec3 refCol;
-    if (rhit.x > MAX_DIST) {
-      refCol = sky(refDir, keyDir);
-    } else {
-      vec3 rp = p + n * 0.03 + refDir * rhit.x;
-      refCol = shade(rp, normalAt(rp), refDir, rhit.yzw, keyDir, false);
-    }
-    float fres = 0.04 + 0.5 * pow(1.0 - clamp(dot(n, -rd), 0.0, 1.0), 5.0);
-    col = mix(col, refCol, fres);
+    vec3 p = ro + rd * hit.x;
+    col = shadeGlass(p, normalCluster(p), rd, hit.yzw, sec, hi);
 
     // distance fog into the void
-    col = mix(col, vec3(0.006, 0.006, 0.009), 1.0 - exp(-0.018 * d * d));
+    col = mix(col, vec3(0.0035, 0.0035, 0.0060), 1.0 - exp(-0.013 * hit.x * hit.x));
   }
 
-  // exposure + filmic curve
-  col = aces(col * 1.12);
-
-  // subtle cool lift in the shadows, warm in the highs
-  col = mix(col, col * vec3(0.94, 0.97, 1.06), 0.5 - 0.5 * length(col));
+  col = aces(col * 1.0);
 
   // vignette
   vec2 q = gl_FragCoord.xy / uRes;

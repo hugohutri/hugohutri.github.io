@@ -32,9 +32,25 @@
   display: block;
 }
 
+.contact__gloss {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  color: var(--ink-3);
+  font-size: var(--t-micro);
+  letter-spacing: 0.14em;
+  text-transform: none;
+}
+
+.contact__gloss-dim {
+  color: var(--ink-4);
+}
+
 .contact__links {
   list-style: none;
-  margin: clamp(3rem, 7vw, 6rem) 0 0;
+  margin: clamp(2.5rem, 6vw, 5rem) 0 0;
   padding: 0;
   border-top: var(--rule) solid var(--hair);
 }

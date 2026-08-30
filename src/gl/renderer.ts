@@ -85,7 +85,7 @@ export function mountRenderer(
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = window.matchMedia("(pointer: coarse)").matches;
 
-  let scale = coarse ? 0.45 : 0.6;
+  let scale = coarse ? 0.5 : 0.78;
   let quality = coarse ? 0.6 : 1.0;
   let w = 0;
   let h = 0;
@@ -167,7 +167,7 @@ export function mountRenderer(
         width: w,
         height: h,
         quality,
-        steps: quality > 0.8 ? 72 : 44,
+        steps: quality > 0.8 ? 78 : 46,
       });
     }
 

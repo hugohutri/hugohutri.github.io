@@ -67,12 +67,12 @@ export function CommandPalette({ open, onClose, onToggleGrid }: Props) {
 
     const actions: Command[] = [
       {
-        id: "copy-email",
-        label: "Copy email address",
-        hint: SITE.email,
+        id: "copy-link",
+        label: "Copy a link to this page",
+        hint: "hutri.fi",
         group: "Do",
         run: () => {
-          navigator.clipboard?.writeText(SITE.email);
+          navigator.clipboard?.writeText("https://hutri.fi");
           setFlash("copied");
         },
       },
@@ -133,7 +133,7 @@ export function CommandPalette({ open, onClose, onToggleGrid }: Props) {
     const cmd = results[i];
     if (!cmd) return;
     cmd.run();
-    if (cmd.id !== "copy-email") onClose();
+    if (cmd.id !== "copy-link") onClose();
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -193,7 +193,7 @@ export function CommandPalette({ open, onClose, onToggleGrid }: Props) {
                 >
                   <span className="palette__item-label">{c.label}</span>
                   <span className="palette__item-hint mono">
-                    {flash && c.id === "copy-email" ? "copied ✓" : c.hint}
+                    {flash && c.id === "copy-link" ? "copied ✓" : c.hint}
                   </span>
                 </button>
               </li>
