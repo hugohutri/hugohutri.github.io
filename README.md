@@ -1,34 +1,69 @@
-# My Projects - website
-This repo contains source codes for my projects/portfolio page, where most of my projects can be seen. 
+# hutri.fi
 
+Personal site of [Hugo Hutri](https://hutri.fi). Deployed to GitHub Pages at
+`hugohutri.github.io`, served from `hutri.fi` via the `CNAME` in `public/`.
 
-## Tools / Technologies used
+## The hero is a ray tracer
 
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![CSS3](https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white)
-![HTML5](https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white)
-![Styled Components](https://img.shields.io/badge/styled--components-DB7093?style=for-the-badge&logo=styled-components&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![Git](https://img.shields.io/badge/git-%23F05033.svg?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)
-![Yarn](https://img.shields.io/badge/yarn-%232C8EBB.svg?style=for-the-badge&logo=yarn&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/githubactions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white)
-![Visual Studio Code](https://img.shields.io/badge/Visual%20Studio%20Code-0078d7.svg?style=for-the-badge&logo=visual-studio-code&logoColor=white)
+The scene at the top isn't a video or a texture — it's a signed-distance-field
+raymarcher running in a fragment shader (`src/gl/scene.frag.glsl`). Sphere
+intersection, soft shadows, ambient occlusion, one reflection bounce, ACES
+tonemapping. It's the same maths as the C++ ray tracer in
+[hugohutri/ray-tracer](https://github.com/hugohutri/ray-tracer) from 2019, except
+the GPU does it every frame and the key light follows your cursor.
 
+`src/gl/renderer.ts` keeps it honest: WebGL1, one fullscreen triangle, one
+program. Resolution scale backs off automatically if frames get slow, the loop
+stops when the canvas scrolls out of view or the tab is hidden, and
+`prefers-reduced-motion` gets a single static frame.
 
-## Available Scripts
+## Stack
 
-In the project directory, you can run:
+- **React 19** + **TypeScript**, built with **Vite**
+- **Hand-written CSS** — custom properties, no framework, no CSS-in-JS
+- **Archivo Variable** (weight *and* width axes) and **JetBrains Mono**,
+  self-hosted via Fontsource. Nothing is fetched from Google at runtime.
+- No analytics, no cookies, no trackers
 
-### `yarn start`
+## Running it
 
-Runs the app in the development mode.
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # -> dist/
+npm run typecheck
+```
 
-### `yarn test`
+## Keyboard
 
-Launches the test runner in the interactive watch mode.
+| Key | Does |
+| --- | --- |
+| `⌘K` / `Ctrl-K` | Command palette |
+| `/` | Also the command palette |
+| `gg` | Top of page |
+| `G` | Bottom of page |
+| `↑` `↓` / `Ctrl-N` `Ctrl-P` | Move in the palette |
 
-### `yarn build`
+The palette can also toggle the layout grid, in case you want to check the
+columns line up. They do.
 
-Builds the app for production to the `build` folder.
+## Editing content
+
+Everything readable lives in `src/data/`:
+
+| File | Holds |
+| --- | --- |
+| `site.ts` | Name, role, links, email |
+| `work.ts` | The project index — add an entry, add a `.webp` to `src/assets/work/`, reference it by filename |
+| `timeline.ts` | The trajectory log |
+| `stack.ts` | The toolkit table (the bar is derived from `since`) |
+
+## Deploying
+
+Pushing to `master` runs `.github/workflows/deploy.yml`: typecheck, build, then
+publish `dist/` to the `gh-pages` branch using the existing `ACTIONS_DEPLOY_KEY`
+secret. The `cname:` option re-writes `hutri.fi` on every deploy so the custom
+domain survives.
+
+Project pages (`/istu`, `/cluster-logo-css`, …) are served from their own repos
+and are unaffected by deploys here.

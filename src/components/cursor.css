@@ -1,0 +1,63 @@
+.cursor-ring,
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+html[data-cursor="custom"] {
+  cursor: none;
+}
+
+html[data-cursor="custom"] * {
+  cursor: none !important;
+}
+
+html[data-cursor="custom"] .cursor-ring,
+html[data-cursor="custom"] .cursor-dot {
+  opacity: 1;
+}
+
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(242, 239, 233, 0.5);
+  transition:
+    width 0.35s var(--ease-out),
+    height 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out),
+    background 0.35s var(--ease-out),
+    opacity 0.3s;
+}
+
+.cursor-ring[data-state="lock"] {
+  width: 54px;
+  height: 54px;
+  border-color: var(--flare);
+  background: rgba(255, 59, 31, 0.09);
+}
+
+.cursor-ring[data-press] {
+  width: 20px;
+  height: 20px;
+  border-color: var(--flare);
+}
+
+/* text fields should still look like text fields */
+html[data-cursor="custom"] input,
+html[data-cursor="custom"] textarea {
+  cursor: text !important;
+}
