@@ -1,38 +1,25 @@
 # hutri.fi
 
-Personal site of [Hugo Hutri](https://hutri.fi). Deployed to GitHub Pages at
-`hugohutri.github.io`, served from `hutri.fi` via the `CNAME` in `public/`.
+Personal site of [Hugo Hutri](https://hutri.fi): developer by day, [@hugojuoksee](https://www.instagram.com/hugojuoksee/)
+most evenings. It's a running track after the rain. The projects are reflections in its puddles, the career is
+painted on the rubber, and by the finish line the sun is up and the track is dry.
 
-## The hero is a ray tracer
+## The track is a flat plane
 
-The scene at the top isn't a video or a texture — it's a signed-distance-field
-raymarcher running in a fragment shader (`src/gl/scene.frag.glsl`). It's the same
-maths as the C++ ray tracer in
-[hugohutri/ray-tracer](https://github.com/hugohutri/ray-tracer) from 2019, except
-the GPU does it every frame and the key light follows your cursor.
+There is no 3D library and there are no models. `src/shaders.js` draws one full-screen triangle and works out, per
+pixel, where on a real 400 m track that pixel lands.
 
-The spheres are glass, not plastic, which costs four marches per pixel: the
-primary hit, a reflection bounce, a march *through* the interior to find the exit
-surface, and the refracted ray out the far side. Beer-Lambert absorption over
-that internal path length is what keeps silhouette edges clear while the thick
-centres saturate. Lighting is three rectangular softboxes plus a backlight —
-glass is photographed with the light behind it — and the studio environment is
-deliberately separate from the visible backdrop, so the spheres glow while the
-page behind them stays black. Dispersion comes free: three exit angles, three
-environment lookups, no extra marching.
+- **The rubber** is a tiling height map, generated on the GPU when the page loads. Each ray is marched a couple of
+  millimetres into it, which is where the crumbs and their shadows come from.
+- **The puddles** are a water level compared with that height map, so the edges follow the crumbs. Each one mirrors a
+  picture hanging above the water, just out of frame.
+- **The lens** has real depth of field. On a flat plane, one over depth is linear in screen height, so the blur needs
+  no depth buffer.
 
-`src/gl/renderer.ts` keeps it honest: WebGL1, one fullscreen triangle, one
-program. Resolution scale backs off automatically if frames get slow, the loop
-stops when the canvas scrolls out of view or the tab is hidden, and
-`prefers-reduced-motion` gets a single static frame.
+Scrolling moves the camera from stop to stop. "Run it for me" does it at an easy running speed, measured in metres.
 
-## Stack
-
-- **React 19** + **TypeScript**, built with **Vite**
-- **Hand-written CSS** — custom properties, no framework, no CSS-in-JS
-- **Archivo Variable** (weight *and* width axes) and **JetBrains Mono**,
-  self-hosted via Fontsource. Nothing is fetched from Google at runtime.
-- No analytics, no cookies, no trackers
+If frames get slow the resolution drops first. With reduced motion the camera cuts instead of glides, and without
+WebGL 2 the page is plain, readable HTML. Add `?plain` to the address to see that version.
 
 ## Running it
 
@@ -40,39 +27,20 @@ stops when the canvas scrolls out of view or the tab is hidden, and
 npm install
 npm run dev        # http://localhost:5173
 npm run build      # -> dist/
-npm run typecheck
 ```
 
-## Keyboard
+## Editing it
 
-| Key | Does |
-| --- | --- |
-| `⌘K` / `Ctrl-K` | Command palette |
-| `/` | Also the command palette |
-| `gg` | Top of page |
-| `G` | Bottom of page |
-| `↑` `↓` / `Ctrl-N` `Ctrl-P` | Move in the palette |
+- **Projects:** `projects.js`. Add an entry, drop its picture in `src/pictures/`, done. The order there is the order on
+  the track, and the spacing and the brightness of the reflection work themselves out. Without a picture the puddle
+  shows the project's name.
+- **Other words:** `index.html`. Each `<section>` is one stop.
+- **Other stops:** the `ST` list at the top of `src/main.js`, in the same order as the sections. `s` is metres along
+  the straight, `u` is metres across the lanes. Painted words also need to be in `words`, further down.
 
-The palette can also toggle the layout grid, in case you want to check the
-columns line up. They do.
-
-## Editing content
-
-Everything readable lives in `src/data/`:
-
-| File | Holds |
-| --- | --- |
-| `site.ts` | Name, role, links, email |
-| `work.ts` | The project index — add an entry, add a `.webp` to `src/assets/work/`, reference it by filename |
-| `timeline.ts` | The trajectory log |
-| `stack.ts` | The toolkit table (the bar is derived from `since`) |
+In development, `__track.at(3)` freezes the page at one stop.
 
 ## Deploying
 
-Pushing to `master` runs `.github/workflows/deploy.yml`: typecheck, build, then
-publish `dist/` to the `gh-pages` branch using the existing `ACTIONS_DEPLOY_KEY`
-secret. The `cname:` option re-writes `hutri.fi` on every deploy so the custom
-domain survives.
-
-Project pages (`/istu`, `/cluster-logo-css`, …) are served from their own repos
-and are unaffected by deploys here.
+Pushing to `master` builds the site and publishes `dist/` to `gh-pages`. Other branches publish nothing. Project pages
+such as `/istu` live in their own repos.

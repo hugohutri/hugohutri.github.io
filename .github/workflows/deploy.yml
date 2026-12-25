@@ -25,7 +25,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run build
 
       # Publishes to the gh-pages branch, which is what Pages already serves, so
