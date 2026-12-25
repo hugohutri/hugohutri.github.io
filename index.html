@@ -1,57 +1,187 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050506" />
-    <meta name="color-scheme" content="dark" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1118">
+<title>Hugo Hutri</title>
+<meta name="description" content="Full-stack developer, AI engineer and runner from Finland. A wet running track, with the work reflected in its puddles.">
+<link rel="canonical" href="https://hutri.fi/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hutri.fi/">
+<meta property="og:title" content="Hugo Hutri">
+<meta property="og:description" content="Full-stack developer, AI engineer and runner from Finland. A wet running track, with the work reflected in its puddles.">
+<meta property="og:image" content="https://hutri.fi/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Hugo Hutri",
+  "url": "https://hutri.fi/",
+  "jobTitle": "Full-stack Developer and AI Engineer",
+  "worksFor": { "@type": "Organization", "name": "Taito United" },
+  "address": { "@type": "PostalAddress", "addressCountry": "FI" },
+  "alumniOf": "LUT University",
+  "sameAs": [
+    "https://github.com/hugohutri",
+    "https://www.linkedin.com/in/hugo-hutri",
+    "https://www.instagram.com/hugojuoksee/"
+  ]
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-BkYGH22h.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BKjam2_B.css">
+</head>
+<body>
+<canvas id="track" aria-hidden="true"></canvas>
 
-    <title>Hugo Hutri — Software Developer</title>
-    <meta
-      name="description"
-      content="Hugo Hutri is a software developer from Finland. React, TypeScript and things that render. This page raytraces itself."
-    />
-    <link rel="canonical" href="https://hutri.fi/" />
+<header>
+  <a class="me" href="#hello">Hugo Hutri</a>
+  <nav aria-label="Sections">
+    <a href="#thril">Work</a>
+    <a href="#now">Career</a>
+    <a href="#running">Running</a>
+    <a href="#finish">Contact</a>
+  </nav>
+</header>
 
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://hutri.fi/" />
-    <meta property="og:title" content="Hugo Hutri — Software Developer" />
-    <meta
-      property="og:description"
-      content="Software developer from Finland. React, TypeScript and things that render. This page raytraces itself."
-    />
-    <meta property="og:image" content="https://hutri.fi/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+<!-- Each section is one stop on the track. data-at names the stop in src/main.js, and the
+     section's .pic is what the puddle there reflects. The projects come from projects.js. -->
+<main>
+<section id="hello" data-at="hero"><div class="cap">
+  <h1>Hugo Hutri</h1>
+  <p class="lead">Full-stack developer and AI engineer from Finland. When it stops raining, I go running as <a href="https://www.instagram.com/hugojuoksee/" target="_blank" rel="noopener">@hugojuoksee</a>. Sometimes I don’t wait.</p>
+  <p><button id="run" type="button">Run it for me</button></p>
+  <p class="aside">Or scroll, at whatever pace you like.</p>
+</div></section>
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<section id="about" data-at="about"><div class="cap">
+  <img class="pic" src="/assets/profile-B4tBkcKh.webp" alt="Portrait of Hugo" loading="lazy">
+  <h2>That’s me in the puddle</h2>
+  <p>I build web and mobile products from the first commit to production. As a founding engineer at Thril, I helped build the app and the booking system behind more than 100 sports venues.</p>
+  <p>These days I’m a consultant at Taito United. MSc in Software Engineering from LUT University.</p>
+</div></section>
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Hugo Hutri",
-        "url": "https://hutri.fi/",
-        "jobTitle": "Software Developer",
-        "address": { "@type": "PostalAddress", "addressCountry": "FI" },
-        "alumniOf": "LUT University",
-        "sameAs": [
-          "https://github.com/hugohutri",
-          "https://www.linkedin.com/in/hugo-hutri"
-        ]
-      }
-    </script>
-    <script type="module" crossorigin src="/assets/index-GX2CEfT9.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CbYWitF3.css">
-  </head>
-  <body>
-    <div id="root"></div>
-    <noscript>
-      <div style="padding: 8vw; font-family: monospace; color: #f2efe9; background: #050506">
-        <h1>Hugo Hutri</h1>
-        <p>Software developer from Finland. This site needs JavaScript for the fun parts.</p>
-        <p><a style="color: #ff3b1f" href="https://github.com/hugohutri">github.com/hugohutri</a></p>
-      </div>
-    </noscript>
-  </body>
+<section id="thril" data-at="project" data-big><div class="cap">
+  <img class="pic" src="/assets/thril-DQFjV8tK.webp" alt="Three phones showing the Thril app: paying for a court together, winning a league, and a venue on the map" loading="lazy">
+  <h2>Thril</h2>
+  <p>One app for every way to move. Find a padel court, a golf simulator or a pilates class nearby, book it, split the bill, and find someone to play with.</p>
+  <p>I’m most proud of this one. As a founding engineer, my main focus was the app itself, on both mobile and web.</p>
+  <p class="made">100+ venues, 50,000+ active people, nearly 50 sports.</p>
+  <p class="go"><a href="https://thril.fi/en/" target="_blank" rel="noopener">See Thril</a> <a href="https://apps.apple.com/fi/app/thril-discover-sports-nearby/id6483861446" target="_blank" rel="noopener">App Store</a></p>
+</div></section>
+
+<section id="thril-venues" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/thril-venues-BkMPmqdF.webp" alt="Thril’s calendar for venues: a day of bookings across tennis, padel and golf" loading="lazy">
+  <h2>The other half of Thril</h2>
+  <p>The system venues run their whole business on: calendar, payments, memberships, marketing. I worked on the business portal, and on the backend that keeps both halves in step. A small piece of Inno, its AI assistant, is mine too.</p>
+  <p class="made">Three developers, in the top ten percent of LinearB’s 2026 engineering benchmark.</p>
+  <p class="go"><a href="https://thril.fi/en/booking-system/" target="_blank" rel="noopener">The booking system</a> <a href="https://thril.fi/blog/koodia-jolla-on-sielu-ja-vauhtia/" target="_blank" rel="noopener">About the team (in Finnish)</a></p>
+</div></section>
+
+<section id="kalakone" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/kalakone-COdDYv6S.webp" alt="Kalakone’s map of a fish farm: eight numbered tanks beside a river" loading="lazy">
+  <h2>Kalakone</h2>
+  <p>An AI-native operating system for fish farms. Every tank, transfer, feeding and treatment in one place, with growth estimates, feed stock and official paperwork that keep themselves up to date.</p>
+  <p>The AI integration is the heart of it. Kalakone’s own MCP server opens the whole farm to AI assistants, so running the books is as simple as saying what happened. In use at a working farm.</p>
+  <p class="made">TypeScript, React, Cloudflare Workers, SQLite, MCP. 2026.</p>
+  <p class="go"><a href="https://kalakone-esittely.hutri.fi" target="_blank" rel="noopener">See Kalakone (in Finnish)</a></p>
+</div></section>
+
+<section id="istu" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/istu-C4iPuWD0.webp" alt="Istu’s editor: tables with guests’ initials on the seats around them" loading="lazy">
+  <h2>Istu</h2>
+  <p>A seat planner for events. Drag the tables around, or hand it a guest list and let the optimiser decide who sits next to whom. “Not those two together” turns out to be a nasty constraint problem.</p>
+  <p class="made">TypeScript, React, Canvas. 2025. 11 stars on GitHub, my most-used side project.</p>
+  <p class="go"><a href="https://hutri.fi/istu" target="_blank" rel="noopener">Open Istu</a> <a href="https://github.com/hugohutri/istu" target="_blank" rel="noopener">Source</a></p>
+</div></section>
+
+<section id="this-page" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/page-CfVurNHT.webp" alt="The first view of this page: MOI painted on a wet blue running track" loading="lazy">
+  <h2>This page</h2>
+  <p>A running track that exists only as arithmetic. Every crumb of rubber, every puddle and the sunrise come out of a few hundred lines of shader code. No 3D library, no models, no video.</p>
+  <p>The water is wet, by the way. Go on, touch it.</p>
+  <p class="made">WebGL 2, GLSL, no framework. 2026.</p>
+  <p class="go"><a href="https://github.com/hugohutri/hugohutri.github.io" target="_blank" rel="noopener">Source</a></p>
+</div></section>
+
+<section id="jappe" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/jappe-fRJic_Aw.webp" alt="A wooden bat scattering kyykkä blocks on lake ice at sunset" loading="lazy">
+  <h2>Jappe</h2>
+  <p>Kyykkä is a Finnish sport where you throw a heavy wooden bat at small wooden blocks. Jappe is its Telegram bot: ask for results and rankings, let it predict the next game, or have the fixtures sent to your calendar.</p>
+  <p class="made">TypeScript, Jest, REST. 2022.</p>
+  <p class="go"><a href="https://github.com/hugohutri/kyykka-jappe" target="_blank" rel="noopener">Source</a></p>
+</div></section>
+
+<section id="bluetooth" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/bluetooth-D0QvSKbh.webp" alt="A crowd of blocky figures on a tiled floor that is blue where it is quiet and orange where it is busy" loading="lazy">
+  <h2>Reading the room</h2>
+  <p>My bachelor’s thesis: sensing how busy a place is from the Bluetooth signals around it, without a single camera. Sensors pick up nearby devices, a Python backend turns them into crowd data, and the crowd appears in Minecraft as entities.</p>
+  <p class="made">Python, Linux, TypeScript. 2021.</p>
+  <p class="go"><a href="https://github.com/hugohutri/bt-data-server" target="_blank" rel="noopener">Source</a></p>
+</div></section>
+
+<section id="ray-tracer" data-at="project"><div class="cap">
+  <img class="pic" src="/assets/raytracer-BIGPY9_7.webp" alt="Ray traced glossy spheres" loading="lazy">
+  <h2>Ray Tracer</h2>
+  <p>Written from nothing in C++: no engine, no graphics library, every intersection test by hand. It took minutes per frame, so I threaded it until it didn’t.</p>
+  <p class="made">C++, multithreading, linear algebra. 2019.</p>
+  <p class="go"><a href="https://github.com/hugohutri/ray-tracer" target="_blank" rel="noopener">Source</a></p>
+</div></section>
+
+<section id="now" data-at="y2026"><div class="cap">
+  <h2>Consultant, Taito United</h2>
+  <p>Back where I’d been before, this time as a consultant.</p>
+  <p class="made">On the way here: shipped Istu in 2025, and built a wellbeing app in two days at Junction in 2023. Slept afterwards.</p>
+</div></section>
+
+<section id="founding" data-at="thril"><div class="cap">
+  <h2>Founding Engineer, Thril</h2>
+  <p>One of three developers. The consumer app first and foremost, on mobile and web, and then the business portal, the backend and a little of the AI.</p>
+</div></section>
+
+<section id="taito" data-at="y2022"><div class="cap">
+  <h2>Full-stack Developer, Taito United</h2>
+  <p>React, React Native, Python. Web and mobile products from first commit to production.</p>
+  <p class="made">Same year: MSc in Software Engineering, LUT University. The thesis was easier than the ray tracer.</p>
+</div></section>
+
+<section id="visma" data-at="y2020"><div class="cap">
+  <h2>Software Consultant, Visma Consulting</h2>
+  <p>Two years of client work in React, React Native, TypeScript and Python. I learned that most of the job is reading someone else’s code.</p>
+  <p class="made">Then in 2021, a BSc thesis on sensing crowds over Bluetooth.</p>
+</div></section>
+
+<section id="first" data-at="y2019"><div class="cap">
+  <h2>First real commit</h2>
+  <p>A ray tracer in C++, an AVL tree in C, and an operating systems course that hurt. Everything else grew out of that year.</p>
+</div></section>
+
+<section id="stack" data-at="stack"><div class="cap">
+  <h2>What it’s made of</h2>
+  <dl>
+    <dt>Every day</dt><dd>TypeScript, React, React Native, Node.js, and CSS, properly, not begrudgingly</dd>
+    <dt>Comfortably</dt><dd>Python, MCP servers, Cloudflare Workers, Docker, AWS, GitHub Actions, Vite, Linux</dd>
+    <dt>When it’s the right tool</dt><dd>C++, C#, Neovim, MATLAB under duress, and GLSL, which is what you’re looking at</dd>
+  </dl>
+</div></section>
+
+<section id="running" data-at="run"><div class="cap">
+  <h2>Hugo juoksee</h2>
+  <p>“Hugo is running.” It’s the name of my running account and, most evenings, a fair status update.</p>
+  <p>The running itself lives on Instagram.</p>
+  <p class="go"><a href="https://www.instagram.com/hugojuoksee/" target="_blank" rel="noopener">@hugojuoksee on Instagram</a></p>
+</div></section>
+
+<section id="finish" data-at="finish"><div class="cap">
+  <h2>Maali</h2>
+  <p>It’s Finnish for the finish line. It’s also Finnish for paint. Either way, you’ve arrived, and it’s dry now.</p>
+  <p id="ran" hidden></p>
+  <p class="go big"><a href="https://www.linkedin.com/in/hugo-hutri" target="_blank" rel="noopener">LinkedIn</a> <a href="https://github.com/hugohutri" target="_blank" rel="noopener">GitHub</a> <a href="https://www.instagram.com/hugojuoksee/" target="_blank" rel="noopener">Instagram</a></p>
+</div></section>
+</main>
+</body>
 </html>
